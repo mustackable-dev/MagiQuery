@@ -45,14 +45,14 @@ public record QueryResponsePaged<T> where T : class
     /// <summary>
     /// Use this factory method to generate a response you can return to the client of a WebAPI
     /// </summary>
-    internal static QueryResponsePaged<T> Create(QueryRequestPaged request, IQueryable<T> result)
+    public static QueryResponsePaged<T> Create(QueryRequestPaged request, IQueryable<T> result)
     {
         int totalItems = request.SkipTotalCalculation ?? false ? 0 : result.Count();
         int totalPages = request.SkipTotalCalculation ?? false ? 0 : (int)Math.Ceiling((double)totalItems / request.PageSize);
 
         return new()
         {
-            Data = result.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList(),
+            Data = [.. result.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize)],
             Page = request.Page,
             PageSize = request.PageSize,
             TotalItems = totalItems,
@@ -65,7 +65,7 @@ public record QueryResponsePaged<T> where T : class
     /// <summary>
     /// Use this async factory method to generate a response you can return to the client of a WebAPI
     /// </summary>
-    internal static async Task<QueryResponsePaged<T>> CreateAsync(
+    public static async Task<QueryResponsePaged<T>> CreateAsync(
         QueryRequestPaged request,
         IQueryable<T> result,
         DataProvider provider,
@@ -89,7 +89,7 @@ public record QueryResponsePaged<T> where T : class
         {
             Data =
                 provider == DataProvider.Runtime
-                    ? dataSlice.ToList()
+                    ? [.. dataSlice]
                     : await dataSlice
                         .AsNoTracking()
                         .ToListAsync(cancellationToken),
